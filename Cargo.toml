@@ -47,10 +47,10 @@ flate2 = { version = "1.1.9", default-features = false, features = ["zlib-rs"] }
 noodles = { version = "0.115.0", features = ["gtf", "gff", "fasta", "core"] }
 tracing = "0.1.41"
 # Keep this list tied to operations used by grangers and its roers consumer.
-# Polars 0.53's `strings` feature compiles an unconditional `polars_time`
+# Polars 0.55's `strings` feature still compiles an unconditional `polars_time`
 # import without activating that optional dependency, so `temporal` is needed
 # as a compatibility workaround even though grangers has no temporal columns.
-polars = { version = "0.53", default-features = false, features = [
+polars = { version = "0.55.2", default-features = false, features = [
   "csv",
   "lazy",
   "rows",

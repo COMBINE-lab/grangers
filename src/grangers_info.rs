@@ -1070,7 +1070,7 @@ impl Grangers {
         }
 
         let name = column.name().to_owned();
-        self.df.with_column(column).with_context(|| {
+        anyhow::Context::with_context(self.df.with_column(column), || {
             format!(
                 "Could not update Grangers with the provided Series object: {:?}",
                 name
@@ -2276,7 +2276,7 @@ impl Grangers {
                         .then(col(start).arg_sort(false, false))
                         .otherwise(col(start).arg_sort(true, false))
                         .add(Expr::Literal(LiteralValue::Scalar(offset.into())))
-                        .over(by)
+                        .over(by)?
                         .cast(DataType::String)
                         .alias(name),
                 )
@@ -2986,7 +2986,7 @@ impl Grangers {
             .seqname()?
             .unique()?
             .str()?
-            .into_iter()
+            .iter()
             .map(|s| s.unwrap().to_string())
             .collect::<HashSet<_>>();
 
@@ -3049,12 +3049,7 @@ impl Grangers {
             // get_sequences_fasta_record() will take care of the strands
             // so here we just need to join the exon sequences
             // let mut transcript_seq_vec = vec![None; chr_df.height()];
-            let mut tx_id_iter = chr_gr
-                .df()
-                .column(transcript_id)?
-                .str()?
-                .into_iter()
-                .peekable();
+            let mut tx_id_iter = chr_gr.df().column(transcript_id)?.str()?.iter().peekable();
             let mut curr_tx = if let Some(id) = tx_id_iter
                 .peek()
                 .with_context(|| "Could not get the first transcript id")?
@@ -3261,7 +3256,7 @@ impl Grangers {
                 .df()
                 .column(name_column.as_str())?
                 .str()?
-                .into_iter()
+                .iter()
                 .map(|s| s.unwrap())
                 .collect::<Vec<_>>();
             // we get the sequence of a chromosome at a time
@@ -3463,7 +3458,7 @@ impl Grangers {
                 .df()
                 .column(name_column.as_str())?
                 .str()?
-                .into_iter()
+                .iter()
                 .map(|s| s.unwrap())
                 .collect::<Vec<_>>();
 
@@ -3620,12 +3615,7 @@ impl Grangers {
             // get_sequences_fasta_record() will take care of the strands
             // so here we just need to join the exon sequences
             // let mut transcript_seq_vec = vec![None; chr_df.height()];
-            let mut tx_id_iter = chr_gr
-                .df()
-                .column(transcript_id)?
-                .str()?
-                .into_iter()
-                .peekable();
+            let mut tx_id_iter = chr_gr.df().column(transcript_id)?.str()?.iter().peekable();
             let mut curr_tx = if let Some(id) = tx_id_iter
                 .peek()
                 .with_context(|| "Could not get the first transcript id")?
@@ -3747,7 +3737,7 @@ impl Grangers {
                     .df()
                     .column(name)?
                     .str()?
-                    .into_iter()
+                    .iter()
                     .map(|s| s.unwrap())
                     .collect::<Vec<_>>()
             } else {
@@ -3761,7 +3751,7 @@ impl Grangers {
                 .df()
                 .column("row_order")?
                 .u32()?
-                .into_iter()
+                .iter()
                 .zip(chr_seq_vec)
             {
                 let idx: usize = idx.unwrap() as usize;
@@ -3949,7 +3939,7 @@ impl Grangers {
                 .column(name_column.as_str())?
                 .cast(&DataType::String)?
                 .str()?
-                .into_iter()
+                .iter()
                 .map(|s| {
                     s.expect(
                         "The name column contains null values. Please report this bug on GitHub.",
@@ -3958,12 +3948,10 @@ impl Grangers {
                 })
                 .collect::<Vec<String>>();
 
-            let row_order_iter = chr_gr
-                .df()
-                .column("row_order")?
-                .u32()?
-                .into_iter()
-                .map(|s| s.expect("Could not get row order. Please report this bug on GitHub."));
+            let row_order_iter =
+                chr_gr.df().column("row_order")?.u32()?.iter().map(|s| {
+                    s.expect("Could not get row order. Please report this bug on GitHub.")
+                });
 
             let chrsi = ChrRowSeqIter::new(&chr_gr, &record, oob_option)?;
 
@@ -4210,9 +4198,9 @@ impl Grangers {
             .collect::<PolarsResult<Vec<_>>>()?;
         for ((start, end), strand) in ses[0]
             .i64()?
-            .into_iter()
-            .zip(ses[1].i64()?)
-            .zip(ses[2].str()?)
+            .iter()
+            .zip(ses[1].i64()?.iter())
+            .zip(ses[2].str()?.iter())
         {
             if let (Some(start), Some(end)) = (start, end) {
                 let (start, end) = if oob_option == &OOBOption::Truncate {
@@ -4529,7 +4517,7 @@ impl Iterator for GrangersSeqIter {
                         .expect("GrangersSeqIter: cannot get name_column")
                         .str()
                         .expect("GrangersSeqIter: cannot convert name_vec to str")
-                        .into_iter()
+                        .iter()
                         .map(|s| s.unwrap().to_owned())
                         .collect::<Vec<_>>()
                         .into_iter();
@@ -4543,7 +4531,7 @@ impl Iterator for GrangersSeqIter {
                         .expect("GrangersSeqIter: cannot get row_order column")
                         .u32()
                         .expect("GrangerSeqIter: cannot convert row_order entries to u32")
-                        .into_iter()
+                        .iter()
                         .map(|s| {
                             s.expect("Could not get row order. Please report this bug on GitHub.")
                         })
@@ -4683,15 +4671,15 @@ impl<'a> ChrRowSeqIter<'a> {
 
         // Collect starts and ends
         // We use i64() helper which returns ChunkedArray<Int64Type>
-        let starts: Vec<Option<i64>> = s_start.i64()?.into_iter().collect();
-        let ends: Vec<Option<i64>> = s_end.i64()?.into_iter().collect();
+        let starts: Vec<Option<i64>> = s_start.i64()?.iter().collect();
+        let ends: Vec<Option<i64>> = s_end.i64()?.iter().collect();
 
         // Handle strand
         // Cast to String to ensure we can read it as string, then collect boolean flag
         let s_strand_str = s_strand.cast(&DataType::String)?;
         let ca_strand = s_strand_str.str()?;
         let is_reverse: Vec<Option<bool>> = ca_strand
-            .into_iter()
+            .iter()
             .map(|opt_s| opt_s.map(|s| s == "-"))
             .collect();
 
@@ -4888,8 +4876,8 @@ fn apply_merge(s: Column, slack: i64) -> Result<polars::prelude::Column, PolarsE
     let end_series = &ca.fields_as_series()[1];
 
     // downcast the `Series` to their known type and turn them into iterators
-    let mut start_iter = start_series.i64()?.into_iter();
-    let mut end_iter = end_series.i64()?.into_iter();
+    let mut start_iter = start_series.i64()?.iter();
+    let mut end_iter = end_series.i64()?.iter();
 
     // initialize variables for finding groups
     // we sorted the group in the apply(), so the most left feature (and the widest one if there are many) is on the top
@@ -5012,8 +5000,8 @@ fn apply_gaps(s: Column, _slack: i64) -> Result<polars::prelude::Column, PolarsE
     }
 
     // downcast the `Series` to their known type and turn them into iterators
-    let mut start_iter = start_series.i64()?.into_iter();
-    let mut end_iter = end_series.i64()?.into_iter();
+    let mut start_iter = start_series.i64()?.iter();
+    let mut end_iter = end_series.i64()?.iter();
 
     // initialize variables for new features
     let mut out_list: Vec<Series> = Vec::with_capacity(start_series.len());
@@ -6257,7 +6245,7 @@ mod tests {
                 .unwrap()
                 .str()
                 .unwrap()
-                .into_iter()
+                .iter()
                 .map(|x| x.unwrap().to_string())
                 .collect::<Vec<String>>(),
             tid
@@ -6397,7 +6385,7 @@ mod tests {
             .unwrap()
             .str()
             .unwrap()
-            .into_iter()
+            .iter()
             .map(|x| x.unwrap())
             .collect::<Vec<&str>>();
 
@@ -6412,7 +6400,7 @@ mod tests {
                 .unwrap()
                 .str()
                 .unwrap()
-                .into_iter()
+                .iter()
                 .map(|x| x.unwrap())
                 .collect::<Vec<&str>>(),
             source
