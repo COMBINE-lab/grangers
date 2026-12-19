@@ -4,6 +4,33 @@ All notable changes to this project are documented here. The format follows
 [conventional commits](https://www.conventionalcommits.org); entries are
 generated from commit messages by [git-cliff](https://git-cliff.org).
 
+## [1.0.0](https://github.com/COMBINE-lab/grangers/compare/v0.5.0...v1.0.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* bump polars from 0.53 to 0.55.2
+* polars 0.53, noodles 0.115, and drop the flate2 backend pin
+
+### deps
+
+* bump polars from 0.53 to 0.55.2 ([9031133](https://github.com/COMBINE-lab/grangers/commit/9031133864dc446000c1349e44beaca8d75161c8))
+
+
+### Features
+
+* polars 0.53, noodles 0.115, and drop the flate2 backend pin ([a586ada](https://github.com/COMBINE-lab/grangers/commit/a586ada7288a8b4efcffab595eb245a30afed835))
+
+
+### Bug Fixes
+
+* request the zlib-rs flate2 backend explicitly ([0191df5](https://github.com/COMBINE-lab/grangers/commit/0191df5d0699f474956edcd846c23460f8449a84))
+
+
+### Performance Improvements
+
+* narrow Polars feature set ([20fa0d4](https://github.com/COMBINE-lab/grangers/commit/20fa0d453cb36c609505ecca0264b656e3543f8a))
+
 ## [0.6.1](https://github.com/COMBINE-lab/grangers/compare/v0.6.0...v0.6.1) (2026-08-10)
 
 
@@ -132,5 +159,3 @@ generated from commit messages by [git-cliff](https://git-cliff.org).
 
 * Implemented eture sequence iterator. ([7ac8332](https://github.com/COMBINE-lab/grangers/commit/7ac83320c5a36ea341e450a51b9353dd0f599138))
 * Implemented eture sequence iterator. ([3395199](https://github.com/COMBINE-lab/grangers/commit/33951993e9bba08b234a793382ad333d35f14cff))
-
-
