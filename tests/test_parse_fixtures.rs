@@ -27,7 +27,7 @@ fn col_opt(gr: &Grangers, name: &str) -> Vec<Option<String>> {
         .unwrap_or_else(|e| panic!("column {name} should exist: {e}"))
         .str()
         .expect("column should be of string type")
-        .into_iter()
+        .iter()
         .map(|v| v.map(|s| s.to_string()))
         .collect()
 }
