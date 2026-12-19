@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows
 [conventional commits](https://www.conventionalcommits.org); entries are
 generated from commit messages by [git-cliff](https://git-cliff.org).
 
+## [0.7.0](https://github.com/COMBINE-lab/grangers/compare/v0.6.1...v0.7.0) (2026-12-19)
+
+
+### Breaking Changes
+
+* Bump `polars` from `0.53` to `0.55.2` ([9031133](https://github.com/COMBINE-lab/grangers/commit/9031133864dc446000c1349e44beaca8d75161c8))
+
+### Performance Improvements
+
+* Narrow Polars feature set ([20fa0d4](https://github.com/COMBINE-lab/grangers/commit/20fa0d453cb36c609505ecca0264b656e3543f8a))
+
 ## [0.6.1](https://github.com/COMBINE-lab/grangers/compare/v0.6.0...v0.6.1) (2026-08-10)
 
 
